@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS Demo - Aplicación Spring Boot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+            max-width: 800px;
+            width: 100%;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin-bottom: 30px;
+            border-radius: 5px;
+        }
+        
+        .info-box h3 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .info-box p {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .buttons-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .buttons-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .button-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .button-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.6);
+        }
+        
+        .button-card:active {
+            transform: translateY(-2px);
+        }
+        
+        .button-card.btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .button-card.btn-success:hover {
+            box-shadow: 0 10px 25px rgba(56, 239, 125, 0.6);
+        }
+        
+        .button-card .icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+        
+        .button-card h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+        
+        .button-card p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        
+        .response-container {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .response-container.show {
+            display: block;
+        }
+        
+        .response-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .response-header .icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+        
+        .response-header h3 {
+            color: #333;
+            font-size: 1.2em;
+        }
+        
+        .response-body {
+            color: #555;
+            line-height: 1.8;
+            margin-bottom: 15px;
+        }
+        
+        .response-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #dee2e6;
+        }
+        
+        .meta-item {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .meta-item strong {
+            color: #667eea;
+        }
+        
+        .stats-container {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .stat-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-item .number {
+            font-size: 2em;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .stat-item .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 AWS Demo Application</h1>
+            <p>Aplicación Spring Boot desplegada en Amazon EC2</p>
+        </div>
+        
+        <div class="info-box">
+            <h3>📋 Instrucciones</h3>
+            <p>
+                Esta aplicación demuestra el despliegue de una REST API en AWS EC2. 
+                Presiona cualquiera de los botones para interactuar con los endpoints 
+                y ver información del sistema operativo y gestión de memoria.
+            </p>
+        </div>
+        
+        <div class="buttons-container">
+            <button class="button-card" onclick="handleButton1()">
+                <div class="icon">🖥️</div>
+                <h3>Información del Sistema</h3>
+                <p>Obtener detalles del servidor</p>
+            </button>
+            
+            <button class="button-card btn-success" onclick="handleButton2()">
+                <div class="icon">💾</div>
+                <h3>Estado del Servidor</h3>
+                <p>Ver uso de memoria y recursos</p>
+            </button>
+        </div>
+        
+        <div id="responseContainer" class="response-container">
+            <div class="response-header">
+                <span class="icon" id="responseIcon">✅</span>
+                <div>
+                    <h3 id="responseTitle">Respuesta del Servidor</h3>
+                </div>
+            </div>
+            <div class="response-body" id="responseMessage"></div>
+            <div class="response-meta" id="responseMeta"></div>
+        </div>
+        
+        <div class="stats-container">
+            <h3>📊 Estadísticas de Interacción</h3>
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <span class="number" id="statBoton1">0</span>
+                    <span class="label">Botón 1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statBoton2">0</span>
+                    <span class="label">Botón 2</span>
+                </div>
+                <div class="stat-item">
+                    <span class="number" id="statTotal">0</span>
+                    <span class="label">Total</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>💻 Universidad Católica de Cuenca - Sistemas Operativos</p>
+            <p>Carrera de Ingeniería de Software</p>
+        </div>
+    </div>
+    
+    <script>
+        // Configuración de la API
+        const API_BASE_URL = window.location.origin + '/api';
+        
+        // Función para manejar el botón 1
+        async function handleButton1() {
+            try {
+                showLoading();
+                const response = await fetch(`${API_BASE_URL}/boton1`);
+                const data = await response.json();
+                displayResponse(data, '🖥️');
+                await updateStats();
+            } catch (error) {
+                displayError('Error al conectar con el servidor: ' + error.message);
+            }
+        }
+        
+        // Función para manejar el botón 2
+        async function handleButton2() {
+            try {
+                showLoading();
+                const response = await fetch(`${API_BASE_URL}/boton2`);
+                const data = await response.json();
+                displayResponse(data, '💾');
+                await updateStats();
+            } catch (error) {
+                displayError('Error al conectar con el servidor: ' + error.message);
+            }
+        }
+        
+        // Mostrar estado de carga
+        function showLoading() {
+            const container = document.getElementById('responseContainer');
+            container.classList.add('show');
+            document.getElementById('responseMessage').innerHTML = 
+                '<div class="loading"></div> Cargando...';
+        }
+        
+        // Mostrar respuesta del servidor
+        function displayResponse(data, icon) {
+            const container = document.getElementById('responseContainer');
+            const messageDiv = document.getElementById('responseMessage');
+            const metaDiv = document.getElementById('responseMeta');
+            const iconSpan = document.getElementById('responseIcon');
+            const titleSpan = document.getElementById('responseTitle');
+            
+            container.classList.add('show');
+            iconSpan.textContent = icon;
+            titleSpan.textContent = data.botonPresionado;
+            messageDiv.textContent = data.mensaje;
+            
+            metaDiv.innerHTML = `
+                <div class="meta-item">
+                    <strong>⏰ Timestamp:</strong><br>${data.timestamp}
+                </div>
+                <div class="meta-item">
+                    <strong>🖥️ Servidor:</strong><br>${data.servidor}
+                </div>
+                <div class="meta-item">
+                    <strong>💿 Sistema Operativo:</strong><br>${data.sistemaOperativo}
+                </div>
+            `;
+        }
+        
+        // Mostrar error
+        function displayError(message) {
+            const container = document.getElementById('responseContainer');
+            const messageDiv = document.getElementById('responseMessage');
+            const iconSpan = document.getElementById('responseIcon');
+            const titleSpan = document.getElementById('responseTitle');
+            
+            container.classList.add('show');
+            iconSpan.textContent = '❌';
+            titleSpan.textContent = 'Error';
+            messageDiv.textContent = message;
+            document.getElementById('responseMeta').innerHTML = '';
+        }
+        
+        // Actualizar estadísticas
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats`);
+                const stats = await response.json();
+                
+                document.getElementById('statBoton1').textContent = stats.totalBoton1;
+                document.getElementById('statBoton2').textContent = stats.totalBoton2;
+                document.getElementById('statTotal').textContent = stats.totalInteracciones;
+            } catch (error) {
+                console.error('Error al actualizar estadísticas:', error);
+            }
+        }
+        
+        // Cargar estadísticas al iniciar
+        window.addEventListener('load', updateStats);
+    </script>
+</body>
+</html>
